@@ -1,0 +1,173 @@
+table Predictions
+	lineageTag: 9139071e-2bf6-4a31-ad97-4785c7e80fb1
+
+	measure Accuracy = AVERAGE ( Predictions[Correct] )
+		formatString: 0.0%
+		lineageTag: 9dd5feaa-7bc4-4649-9f5a-739b221eac01
+
+	measure 'Avg Log Loss' = AVERAGE ( Predictions[LogLoss] )
+		formatString: 0.000
+		lineageTag: 7d13af73-a334-4248-be22-d5ca2802fe11
+
+	measure 'Avg Brier' = AVERAGE ( Predictions[Brier] )
+		formatString: 0.000
+		lineageTag: 559a5c3a-d0f2-4fd7-ad58-a93cde1ad7ca
+
+	measure 'Avg Confidence' = AVERAGE ( Predictions[Confidence] )
+		formatString: 0.0%
+		lineageTag: 85d73255-9788-4455-8493-ed187165b5d6
+
+	measure 'Market Accuracy' = CALCULATE ( [Accuracy], Predictions[Model] = "Bookmaker market" )
+		formatString: 0.0%
+		lineageTag: 9a3870e5-693b-48f6-ba89-1f8484b4f92e
+
+	measure 'Blend Accuracy' = CALCULATE ( [Accuracy], Predictions[Model] = "Blend (Elo + market)" )
+		formatString: 0.0%
+		lineageTag: 85081416-1526-4c33-854c-2d9bb850a89a
+
+	measure 'Elo Accuracy' = CALCULATE ( [Accuracy], Predictions[Model] = "Elo" )
+		formatString: 0.0%
+		lineageTag: d757fee1-8cad-4cbf-90f0-b3c73887baee
+
+	measure 'Gap vs Market (pts)' = ( [Blend Accuracy] - [Market Accuracy] ) * 100
+		formatString: +0.0;-0.0;0.0
+		lineageTag: b7c3df70-154b-42b0-ab06-55c6c6cdbaa8
+
+	column MatchID
+		dataType: int64
+		formatString: 0
+		lineageTag: 1071286b-9525-4c75-9fa4-7fb250739f3f
+		summarizeBy: none
+		sourceColumn: MatchID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Model
+		dataType: string
+		lineageTag: d8f8d790-97c5-4599-8643-2c3079dcaf50
+		summarizeBy: none
+		sourceColumn: Model
+		sortByColumn: ModelOrder
+
+		annotation SummarizationSetBy = Automatic
+
+	column P_Home
+		dataType: double
+		formatString: 0.00
+		lineageTag: e9d07ac6-0a8b-49da-97ef-9c651fa3c0a6
+		summarizeBy: none
+		sourceColumn: P_Home
+
+		annotation SummarizationSetBy = Automatic
+
+	column P_Draw
+		dataType: double
+		formatString: 0.00
+		lineageTag: 73c49814-0f7f-4b23-9f90-01138b1b4436
+		summarizeBy: none
+		sourceColumn: P_Draw
+
+		annotation SummarizationSetBy = Automatic
+
+	column P_Away
+		dataType: double
+		formatString: 0.00
+		lineageTag: b49485b8-d297-441b-ab9f-da05ac34d996
+		summarizeBy: none
+		sourceColumn: P_Away
+
+		annotation SummarizationSetBy = Automatic
+
+	column PredictedResult
+		dataType: string
+		lineageTag: 2b2a5dc9-9bd6-4e0f-8f1a-6e98dca00034
+		summarizeBy: none
+		sourceColumn: PredictedResult
+
+		annotation SummarizationSetBy = Automatic
+
+	column Confidence
+		dataType: double
+		formatString: 0%
+		lineageTag: 50c77529-70e2-48b8-881f-c7d8bf84c0c7
+		summarizeBy: none
+		sourceColumn: Confidence
+
+		annotation SummarizationSetBy = Automatic
+
+	column Correct
+		dataType: int64
+		formatString: 0
+		lineageTag: 9bd73d85-46a7-4605-85eb-9d5cd7004527
+		summarizeBy: none
+		sourceColumn: Correct
+
+		annotation SummarizationSetBy = Automatic
+
+	column P_ActualResult
+		dataType: double
+		formatString: 0.00
+		lineageTag: 606b39e8-7b32-4668-9ac0-0b5d41b71c3b
+		summarizeBy: none
+		sourceColumn: P_ActualResult
+
+		annotation SummarizationSetBy = Automatic
+
+	column LogLoss
+		dataType: double
+		formatString: 0.00
+		lineageTag: d68b50f7-f256-408e-8d69-510a7d70151f
+		summarizeBy: none
+		sourceColumn: LogLoss
+
+		annotation SummarizationSetBy = Automatic
+
+	column Brier
+		dataType: double
+		formatString: 0.00
+		lineageTag: 1d6a4a58-3a3d-47d9-9138-0dd2c8945393
+		summarizeBy: none
+		sourceColumn: Brier
+
+		annotation SummarizationSetBy = Automatic
+
+	column ModelOrder
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d56fcc9c-56f7-4444-91d1-0fbf89e669a5
+		summarizeBy: none
+		sourceColumn: ModelOrder
+
+		annotation SummarizationSetBy = Automatic
+
+	column ConfidenceBucket
+		dataType: double
+		formatString: 0%
+		lineageTag: a9deb3c9-f6af-4374-a58a-da8025004657
+		summarizeBy: none
+		sourceColumn: ConfidenceBucket
+
+		annotation SummarizationSetBy = Automatic
+
+	column CorrectLabel
+		dataType: string
+		lineageTag: b3d62b9a-57d3-4c82-aa67-273b5f2c8a81
+		summarizeBy: none
+		sourceColumn: CorrectLabel
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Predictions = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\User\Desktop\WorldCup2026_Dashboard\data\WorldCup2026_PowerBI_Data.xlsx"), null, true),
+				    Sheet = Source{[Item="Predictions",Kind="Sheet"]}[Data],
+				    Promoted = Table.PromoteHeaders(Sheet, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"MatchID", Int64.Type}, {"Model", type text}, {"P_Home", type number}, {"P_Draw", type number}, {"P_Away", type number}, {"PredictedResult", type text}, {"Confidence", type number}, {"Correct", Int64.Type}, {"P_ActualResult", type number}, {"LogLoss", type number}, {"Brier", type number}, {"ModelOrder", Int64.Type}, {"ConfidenceBucket", type number}, {"CorrectLabel", type text}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,184 @@
+table Matches
+	lineageTag: 2a5e788b-f93b-449b-8f67-9bea63d65cd5
+
+	measure 'Match Count' = DISTINCTCOUNT ( Matches[MatchID] )
+		formatString: 0
+		lineageTag: ca4a1394-9336-4055-98e7-2d99c1dbc3df
+
+	column MatchID
+		dataType: int64
+		formatString: 0
+		lineageTag: 5bf2f01c-83bd-409e-9f79-1cc40d2249e1
+		summarizeBy: none
+		sourceColumn: MatchID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Date
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 0645a3f0-024e-4e0a-81de-1e2dd203b86e
+		summarizeBy: none
+		sourceColumn: Date
+
+		variation Variation
+			isDefault
+			relationship: 3528885c-987d-4f23-a708-9008878bac1c
+			defaultHierarchy: LocalDateTable_5508f16c-bce0-47f1-8f27-57bfc441d3a1.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column KickoffUTC
+		dataType: string
+		isHidden
+		lineageTag: 1edcca70-50a5-4c07-8fdb-3267ca9e309e
+		summarizeBy: none
+		sourceColumn: KickoffUTC
+
+		annotation SummarizationSetBy = Automatic
+
+	column Stage
+		dataType: string
+		lineageTag: fa671add-f339-4bee-a1a1-4c4ae6bde76e
+		summarizeBy: none
+		sourceColumn: Stage
+		sortByColumn: StageOrder
+
+		annotation SummarizationSetBy = Automatic
+
+	column HomeTeam
+		dataType: string
+		lineageTag: 7194f2b2-2859-4d8d-8150-57718441d2fd
+		summarizeBy: none
+		sourceColumn: HomeTeam
+
+		annotation SummarizationSetBy = Automatic
+
+	column AwayTeam
+		dataType: string
+		lineageTag: 9fb576e5-385f-463a-b581-fe7100ab808c
+		summarizeBy: none
+		sourceColumn: AwayTeam
+
+		annotation SummarizationSetBy = Automatic
+
+	column HomeGoals90
+		dataType: int64
+		formatString: 0
+		lineageTag: b0932e46-946c-4511-ab48-f4811dd8ee7c
+		summarizeBy: sum
+		sourceColumn: HomeGoals90
+
+		annotation SummarizationSetBy = Automatic
+
+	column AwayGoals90
+		dataType: int64
+		formatString: 0
+		lineageTag: d192033b-6090-496a-96c7-3b5b747511f3
+		summarizeBy: sum
+		sourceColumn: AwayGoals90
+
+		annotation SummarizationSetBy = Automatic
+
+	column Result
+		dataType: string
+		lineageTag: 94277208-eb17-441f-bb5e-7a7216ca89aa
+		summarizeBy: none
+		sourceColumn: Result
+
+		annotation SummarizationSetBy = Automatic
+
+	column EloHome
+		dataType: double
+		formatString: 0.00
+		lineageTag: 126bf43b-0bcf-4b15-ae04-45355e0cd675
+		summarizeBy: sum
+		sourceColumn: EloHome
+
+		annotation SummarizationSetBy = Automatic
+
+	column EloAway
+		dataType: double
+		formatString: 0.00
+		lineageTag: a7b4b0d6-2f0b-4343-97cb-b72ee52e15ff
+		summarizeBy: sum
+		sourceColumn: EloAway
+
+		annotation SummarizationSetBy = Automatic
+
+	column DecidedIn
+		dataType: string
+		lineageTag: abfbe654-9d53-4562-834e-ac3940fd77f5
+		summarizeBy: none
+		sourceColumn: DecidedIn
+
+		annotation SummarizationSetBy = Automatic
+
+	column OddsHome
+		dataType: double
+		formatString: 0.00
+		lineageTag: 70be736e-bd41-451f-92e3-2f2b3d6c802c
+		summarizeBy: sum
+		sourceColumn: OddsHome
+
+		annotation SummarizationSetBy = Automatic
+
+	column OddsDraw
+		dataType: double
+		formatString: 0.00
+		lineageTag: 9bcb4b2b-7720-4f9e-9bec-1186db149359
+		summarizeBy: sum
+		sourceColumn: OddsDraw
+
+		annotation SummarizationSetBy = Automatic
+
+	column OddsAway
+		dataType: double
+		formatString: 0.00
+		lineageTag: 4ad18aeb-b2bc-4297-9f7a-39c9f959e54a
+		summarizeBy: sum
+		sourceColumn: OddsAway
+
+		annotation SummarizationSetBy = Automatic
+
+	column Score
+		dataType: string
+		lineageTag: d62f4767-e240-489c-806c-b1bb3f8f1775
+		summarizeBy: none
+		sourceColumn: Score
+
+		annotation SummarizationSetBy = Automatic
+
+	column Fixture
+		dataType: string
+		lineageTag: 69f381a2-f19a-4ffa-a48c-fec88a34781d
+		summarizeBy: none
+		sourceColumn: Fixture
+
+		annotation SummarizationSetBy = Automatic
+
+	column StageOrder
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 1f49ff73-7904-4ff5-9884-211619bf1485
+		summarizeBy: sum
+		sourceColumn: StageOrder
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Matches = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\User\Desktop\WorldCup2026_Dashboard\data\WorldCup2026_PowerBI_Data.xlsx"), null, true),
+				    Sheet = Source{[Item="Matches",Kind="Sheet"]}[Data],
+				    Promoted = Table.PromoteHeaders(Sheet, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"MatchID", Int64.Type}, {"Date", type date}, {"KickoffUTC", type text}, {"Stage", type text}, {"HomeTeam", type text}, {"AwayTeam", type text}, {"HomeGoals90", Int64.Type}, {"AwayGoals90", Int64.Type}, {"Result", type text}, {"EloHome", type number}, {"EloAway", type number}, {"DecidedIn", type text}, {"OddsHome", type number}, {"OddsDraw", type number}, {"OddsAway", type number}, {"Score", type text}, {"Fixture", type text}, {"StageOrder", Int64.Type}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

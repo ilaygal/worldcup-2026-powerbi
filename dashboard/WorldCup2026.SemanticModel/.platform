@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "WorldCup2026"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "d718b694-6dfe-48a6-944d-1ff0f58b89b9"
+  }
+}

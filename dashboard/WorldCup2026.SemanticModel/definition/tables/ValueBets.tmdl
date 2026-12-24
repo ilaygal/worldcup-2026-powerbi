@@ -1,0 +1,117 @@
+table ValueBets
+	lineageTag: 2e3d5d07-363e-4596-9972-18e7de8c4178
+
+	measure Bets = COUNTROWS ( ValueBets )
+		formatString: 0
+		lineageTag: 87afb7e5-261d-41af-bc23-29995119ae57
+
+	measure 'Hit Rate' = AVERAGE ( ValueBets[Won] )
+		formatString: 0.0%
+		lineageTag: 5349d039-0ad4-48d3-9c30-e4ce45718d95
+
+	measure 'Total Profit (units)' = SUM ( ValueBets[ProfitPerUnit] )
+		formatString: +0.0;-0.0;0.0
+		lineageTag: 1b05f6e8-0e73-4380-9dc8-2f2ec388d3a3
+
+	measure ROI = DIVIDE ( [Total Profit (units)], [Bets] )
+		formatString: +0.0%;-0.0%;0.0%
+		lineageTag: 18be879d-a915-4d38-801e-7f60b3452cc2
+
+	measure 'Cumulative Profit' =
+			VAR d = MAX ( Matches[Date] )
+			RETURN CALCULATE ( [Total Profit (units)], FILTER ( ALL ( Matches[Date] ), Matches[Date] <= d ) )
+		formatString: +0.0;-0.0;0.0
+		lineageTag: bb0b0ecc-076a-49a8-9a4a-9e1a72fcb441
+
+	column MatchID
+		dataType: int64
+		formatString: 0
+		lineageTag: 106055eb-4d0a-4c0c-9bc6-2f1993a53e8d
+		summarizeBy: none
+		sourceColumn: MatchID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Market
+		dataType: string
+		lineageTag: a3cb0e23-9bc0-4c83-b29c-e12664ec40f0
+		summarizeBy: none
+		sourceColumn: Market
+
+		annotation SummarizationSetBy = Automatic
+
+	column Selection
+		dataType: string
+		lineageTag: 64cafb8e-0eb7-4c1f-9262-d7538b49deb7
+		summarizeBy: none
+		sourceColumn: Selection
+
+		annotation SummarizationSetBy = Automatic
+
+	column P_Model
+		dataType: double
+		formatString: 0.00
+		lineageTag: 8df3fa82-1739-4730-880b-75007ba71ed6
+		summarizeBy: none
+		sourceColumn: P_Model
+
+		annotation SummarizationSetBy = Automatic
+
+	column P_Market
+		dataType: double
+		formatString: 0.00
+		lineageTag: b7513048-c0f7-4614-96ae-204314bc31a8
+		summarizeBy: none
+		sourceColumn: P_Market
+
+		annotation SummarizationSetBy = Automatic
+
+	column Odds
+		dataType: double
+		formatString: 0.00
+		lineageTag: 783cb9db-1b3c-4732-bba6-362dad6447dd
+		summarizeBy: none
+		sourceColumn: Odds
+
+		annotation SummarizationSetBy = Automatic
+
+	column Edge
+		dataType: double
+		formatString: 0.00
+		lineageTag: d1f18f38-3ecf-4226-b02a-af903ba56bed
+		summarizeBy: none
+		sourceColumn: Edge
+
+		annotation SummarizationSetBy = Automatic
+
+	column Won
+		dataType: int64
+		formatString: 0
+		lineageTag: 3ab818e4-535e-4ccb-9946-5cd022404f8d
+		summarizeBy: none
+		sourceColumn: Won
+
+		annotation SummarizationSetBy = Automatic
+
+	column ProfitPerUnit
+		dataType: double
+		formatString: 0.00
+		lineageTag: fb2c9a9c-93d8-47e6-b363-c18c39e6a311
+		summarizeBy: none
+		sourceColumn: ProfitPerUnit
+
+		annotation SummarizationSetBy = Automatic
+
+	partition ValueBets = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\User\Desktop\WorldCup2026_Dashboard\data\WorldCup2026_PowerBI_Data.xlsx"), null, true),
+				    Sheet = Source{[Item="ValueBets",Kind="Sheet"]}[Data],
+				    Promoted = Table.PromoteHeaders(Sheet, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"MatchID", Int64.Type}, {"Market", type text}, {"Selection", type text}, {"P_Model", type number}, {"P_Market", type number}, {"Odds", type number}, {"Edge", type number}, {"Won", Int64.Type}, {"ProfitPerUnit", type number}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

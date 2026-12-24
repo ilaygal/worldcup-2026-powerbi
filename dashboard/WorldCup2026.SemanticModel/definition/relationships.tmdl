@@ -1,0 +1,13 @@
+relationship bf071016-ef21-4b17-9f9d-e6cf60f0c877
+	fromColumn: Predictions.MatchID
+	toColumn: Matches.MatchID
+
+relationship 9c6bb62e-45de-47ab-9ef3-88711d11eb8d
+	fromColumn: ValueBets.MatchID
+	toColumn: Matches.MatchID
+
+relationship 3528885c-987d-4f23-a708-9008878bac1c
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Matches.Date
+	toColumn: LocalDateTable_5508f16c-bce0-47f1-8f27-57bfc441d3a1.Date
+

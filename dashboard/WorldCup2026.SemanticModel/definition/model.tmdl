@@ -1,0 +1,24 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBIDesktopVersion = 2.145.1457.0 (25.07)+6e87ffa743c5aa106a85a0b5e383d76d522045ba
+
+annotation PBI_QueryOrder = ["Matches","Predictions","ValueBets"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table Matches
+ref table Predictions
+ref table ValueBets
+ref table DateTableTemplate_ef675fbe-2971-4136-835d-82977cac28fc
+ref table LocalDateTable_5508f16c-bce0-47f1-8f27-57bfc441d3a1
+
+ref cultureInfo en-US
+
